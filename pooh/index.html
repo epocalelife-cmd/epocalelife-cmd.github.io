@@ -582,6 +582,21 @@ function importData() {
   }
 }
 
+
+function importFromHash() {
+  var h = window.location.hash || "";
+  if (h.indexOf("#import=") !== 0) return;
+  try {
+    var data = JSON.parse(decodeURIComponent(h.slice(8)));
+    if (!data || typeof data !== "object" || Array.isArray(data)) return;
+    events = data;
+    saveEvents(events);
+    render();
+    history.replaceState(null, "", window.location.pathname);
+    alert("予定を引っ越しました。今後の予定を確認してください。");
+  } catch (err) {}
+}
+
 (function init() {
   var t = new Date();
   viewY = t.getFullYear(); viewM = t.getMonth();
@@ -589,6 +604,7 @@ function importData() {
   document.getElementById("fStart").value = sel;
   render();
   gateInit();
+  importFromHash();
 })();
 </script>
 </body>
