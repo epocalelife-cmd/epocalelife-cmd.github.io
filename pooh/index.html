@@ -276,6 +276,7 @@
       <div class="btns">
         <button type="button" class="save" onclick="importData()">読み込む</button>
         <button type="button" class="cancel" onclick="exportData()">書き出す</button>
+        <button type="button" class="cancel" onclick="restoreBackup()">バックアップから戻す</button>
       </div>
       <label for="exportBox">書き出したデータ</label>
       <textarea id="exportBox" readonly placeholder="ここに出ます"></textarea>
@@ -336,7 +337,22 @@ function loadEvents() {
   } catch (err) { return {}; }
 }
 function saveEvents(ev) {
-  try { localStorage.setItem(KEY, JSON.stringify(ev)); } catch (err) {}
+  try {
+    var prev = localStorage.getItem(KEY);
+    if (prev && prev !== "{}") localStorage.setItem(KEY + "-backup", prev);
+    localStorage.setItem(KEY, JSON.stringify(ev));
+  } catch (err) {}
+}
+function restoreBackup() {
+  try {
+    var bak = localStorage.getItem(KEY + "-backup");
+    if (!bak) { alert("バックアップがありません。"); return; }
+    if (!confirm("バックアップから予定を戻しますか？")) return;
+    events = JSON.parse(bak) || {};
+    localStorage.setItem(KEY, bak);
+    render();
+    alert("バックアップから戻しました。");
+  } catch (err) { alert("戻せませんでした。"); }
 }
 var events = loadEvents();
 
