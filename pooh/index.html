@@ -208,8 +208,8 @@
   </div>
 
   <div class="card">
-    <h2 class="sec-title">🍯 今後の予定</h2>
-    <p class="sec-sub">今日から先の予定を、日付の順に並べています</p>
+    <h2 class="sec-title">🍯 選択した日の予定</h2>
+    <p class="sec-sub">カレンダーで日付を押すと、その日の予定がここに出ます</p>
     <div id="upcomingList"></div>
   </div>
 
@@ -573,31 +573,26 @@ function renderDayDetail() {
 
 function renderUpcoming() {
   var box = document.getElementById("upcomingList");
+  if (!sel) {
+    box.innerHTML = '<p class="none">カレンダーで日付を押してください。</p>';
+    return;
+  }
   var tk = todayKey();
   var t = new Date();
   var todayMs = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
-  var html = "";
-  var shown = 0;
-  for (var i = 0; i < 90 && shown < 100; i++) {
-    var k = addDays(tk, i);
-    var evs = eventsOn(k).filter(function (it) {
-      // show on occurrence start day, or today if already ongoing
-      return it.occ === k || (i === 0 && it.occ < k);
-    });
-    if (!evs.length) continue;
-    var p = parseKey(k);
-    var diff = Math.round((new Date(p.y, p.m, p.d).getTime() - todayMs) / 86400000);
-    var rel = diff === 0 ? "今日" : (diff === 1 ? "明日" : "あと" + diff + "日");
-    var holName = HOLIDAYS[k];
-    html += '<div class="date-head"><span class="d">' + fmtDate(p.y, p.m, p.d) + '</span>'
-      + '<span class="rel">' + rel + '</span>'
-      + (holName ? '<span class="holname">🍯 ' + esc(holName) + '</span>' : '')
-      + '</div>';
-    evs.forEach(function (it) { html += evItemHtml(it); shown++; });
-  }
-  if (!shown) {
-    box.innerHTML = '<p class="none">今後の予定はまだありません。下の「予定の入力」から追加できます。</p>';
-    return;
+  var p = parseKey(sel);
+  var diff = Math.round((new Date(p.y, p.m, p.d).getTime() - todayMs) / 86400000);
+  var rel = diff === 0 ? "今日" : (diff === 1 ? "明日" : (diff > 1 ? "あと" + diff + "日" : Math.abs(diff) + "日前"));
+  var holName = HOLIDAYS[sel];
+  var html = '<div class="date-head"><span class="d">' + fmtDate(p.y, p.m, p.d) + '</span>'
+    + '<span class="rel">' + rel + '</span>'
+    + (holName ? '<span class="holname">🍯 ' + esc(holName) + '</span>' : '')
+    + '</div>';
+  var evs = eventsOn(sel);
+  if (!evs.length) {
+    html += '<p class="none">この日の予定はありません。右上の＋から入れられます。</p>';
+  } else {
+    evs.forEach(function (it) { html += evItemHtml(it); });
   }
   box.innerHTML = html;
 }
